@@ -5,7 +5,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Portfolio of mobile apps, web applications, business systems, and automation projects.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <title>Engineering Collective — Portfolio</title>
     <style>
       :root{color-scheme:light;--bg:#f1f4f2;--surface:#ffffff;--surface-alt:#e7eeeb;--border:#cbd7d2;--text:#17262d;--muted:#53656c;--accent:#2457e6;--radius-card:16px;--radius-media:12px;--radius-control:10px;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
@@ -74,6 +73,117 @@
       .modal-body{align-items:start}
       .modal-gallery-panel{align-self:start}
       @media(max-width:760px){.modal-gallery-panel{align-self:stretch}}
+
+      /* ===== Portfolio section: toolbar, cards, modal — final & authoritative ===== */
+      [hidden]{display:none!important}
+      .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+      #work .section-head{flex-direction:column;align-items:stretch;gap:20px;margin-bottom:20px}
+      .work-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;min-width:0}
+      .search{position:relative;flex:0 1 300px;min-width:min(100%,220px)}
+      .search svg{position:absolute;left:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--muted);stroke-width:1.9;stroke-linecap:round;pointer-events:none}
+      .search input{-webkit-appearance:none;appearance:none;width:100%;min-height:40px;padding:8px 38px 8px 38px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+      .search input::-webkit-search-cancel-button{display:none}
+      .search input::placeholder{color:var(--muted)}
+      .search input:focus{border-color:var(--accent)}
+      .search-clear{position:absolute;right:6px;top:50%;width:28px;height:28px;transform:translateY(-50%);border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+      .search-clear:hover{background:var(--surface-muted);color:var(--ink)}
+      .filters{flex:1 1 280px;min-width:0;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:-8px;scrollbar-width:thin;overscroll-behavior-x:contain}
+      .filter{flex:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+      .filter-count{min-width:18px;padding:1px 6px;border-radius:999px;background:var(--surface-muted);color:var(--muted);font-size:11px;font-weight:700;text-align:center}
+      .filter[aria-pressed="true"] .filter-count{background:#fff;color:var(--accent-dark)}
+      .results-meta{min-height:22px;margin:0 0 16px;color:var(--muted);font-size:13px}
+
+      .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px;align-items:stretch}
+      .project-card{position:relative;display:flex;flex-direction:column;gap:0;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+      .project-card:hover{border-color:#b9c9e8;box-shadow:var(--shadow);transform:translateY(-3px)}
+      .project-card:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(36,87,230,.18)}
+      .project-image{position:relative;order:0;display:block;width:100%;height:auto;min-height:0;aspect-ratio:16/10;margin:0;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line);background:var(--surface-muted)}
+      .project-image::before{content:"";position:absolute;inset:-24px;z-index:-1;background:var(--img,none) center/cover no-repeat;filter:blur(22px) saturate(1.15);opacity:.5}
+      .project-image img{position:relative;display:block;width:100%;height:100%;padding:0;object-fit:contain;transition:transform .35s ease}
+      .project-image img.is-portrait{padding:0}
+      .project-card:hover .project-image img{transform:scale(1.03)}
+      .image-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:var(--muted);font-size:13px;text-align:center}
+      .project-image .image-count{position:absolute;right:10px;bottom:10px;padding:4px 9px;border:0;border-radius:999px;background:rgba(16,37,45,.85);color:#fff;font-size:11px;font-weight:650}
+      .project-info{order:0;display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:18px 20px 20px}
+      .project-info .tag{max-width:100%;padding:3px 9px;font-size:11px}
+      .project-info h3{margin:0;font-size:clamp(1.05rem,1.6vw,1.2rem);line-height:1.28;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+      .project-summary{min-height:0;margin:0;font-size:14px;-webkit-line-clamp:3}
+      .project-stack{margin-top:2px}
+      .project-card-meta{display:flex;align-items:center;justify-content:flex-start;width:100%;margin-top:auto;padding-top:6px}
+      .project-open{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--accent-dark);font-size:13px;font-weight:700;cursor:pointer}
+      .project-open::after{content:"";position:absolute;inset:0;z-index:1}
+      .project-open .arrow{transition:transform .18s ease}
+      .project-card:hover .project-open .arrow{transform:translateX(4px)}
+      .project-open:hover{background:transparent;text-decoration:underline}
+      .project-open:focus-visible{outline:none}
+
+      .load-more{display:flex;justify-content:center;margin-top:32px}
+      .load-more-btn{min-height:46px;padding:0 24px;border:1px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent-dark);font-size:14px;font-weight:700;cursor:pointer;transition:background .16s ease,color .16s ease}
+      .load-more-btn:hover{background:var(--accent);color:#fff}
+      .empty{display:flex;flex-direction:column;align-items:center;gap:14px;border-radius:var(--radius)}
+      .empty p{margin:0}
+      .empty .load-more-btn{min-height:40px;padding:0 18px}
+
+      .skeleton{cursor:default;pointer-events:none}
+      .skeleton:hover{transform:none;box-shadow:none;border-color:var(--line)}
+      .sk{background:linear-gradient(90deg,#e8eff0 25%,#f5f9f9 50%,#e8eff0 75%);background-size:200% 100%;animation:sk-shimmer 1.3s linear infinite;border-radius:6px}
+      .sk-img{aspect-ratio:16/10;border-radius:0}
+      .sk-line{height:12px;width:100%}.sk-line.w30{width:30%}.sk-line.w50{width:50%}.sk-line.w70{width:70%}
+      @keyframes sk-shimmer{to{background-position:-200% 0}}
+
+      /* ---- Modal ---- */
+      .modal-backdrop{z-index:30;padding:24px;place-items:center}
+      .modal{position:relative;display:block;width:min(1120px,100%);height:min(86dvh,780px);max-height:none;overflow:hidden;border-radius:var(--radius);background:var(--surface)}
+      .modal-body{display:grid;grid-template-columns:minmax(320px,.8fr) minmax(0,1.2fr);align-items:stretch;gap:0;height:100%;max-height:none;min-height:0;padding:0;overflow:hidden}
+      .modal-copy{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden}
+      .modal-copy::after{content:"";position:absolute;left:0;right:0;bottom:var(--links-h,0px);height:32px;background:linear-gradient(rgba(255,255,255,0),var(--surface));pointer-events:none}
+      .modal-top{flex:none;padding:28px 32px 12px}
+      .modal-project-heading{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;margin:0}
+      .modal-project-heading h2{margin:0;font-family:var(--serif);font-size:clamp(1.5rem,2.1vw,2rem);line-height:1.12;letter-spacing:-.03em;overflow-wrap:break-word;word-break:normal}
+      .modal-close{position:absolute;top:12px;right:12px;z-index:6;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-size:22px;line-height:1;box-shadow:0 2px 10px rgba(16,37,45,.18)}
+      .modal-project-heading .tag{max-width:100%;overflow:visible;text-overflow:clip;white-space:normal}
+      .modal-scroll{flex:1;min-height:0;padding:4px 32px 44px;overflow-y:auto;overscroll-behavior:contain;outline:none}
+      .modal-scroll p{margin:0 0 12px;white-space:pre-line;color:var(--muted);font-size:14.5px;line-height:1.65}
+      .modal-label{margin:22px 0 8px;color:var(--ink);font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase}
+      .modal-scroll .stack span{font-size:12px;padding:4px 9px}
+      .modal-links{flex:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:14px 32px 20px;border-top:1px solid var(--line);background:var(--surface)}
+      .modal-links:empty{display:none}
+      .modal-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:var(--radius-sm);color:var(--accent-dark);font-size:13px;font-weight:700;text-decoration:none;transition:border-color .16s ease,background .16s ease}
+      .modal-links a:hover{border-color:var(--accent);background:#f0f4ff;text-decoration:none}
+
+      .modal-gallery-panel{display:flex;flex-direction:column;justify-content:flex-start;gap:12px;align-self:stretch;min-width:0;min-height:0;margin:0;padding:64px 16px 16px;background:var(--surface-muted)}
+      .modal-gallery{position:relative;display:flex;flex:1;align-items:center;justify-content:center;grid-template-columns:none;gap:0;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;touch-action:pan-y}
+      .modal-gallery img,.modal-gallery img.is-portrait{display:block;width:100%;height:100%;max-width:100%;max-height:none;min-width:0;padding:12px;object-fit:contain;border-radius:0;background:transparent}
+      .gallery-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+      .gallery-control{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:42px;height:42px;transform:translateY(-50%);border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.95);color:var(--ink);font-size:22px;line-height:1;box-shadow:0 2px 10px rgba(16,37,45,.16);cursor:pointer}
+      #previousImage{left:12px}#nextImage{right:12px}
+      .gallery-count{position:absolute;left:50%;bottom:12px;z-index:2;min-height:0;margin:0;padding:3px 11px;transform:translateX(-50%);border-radius:999px;background:rgba(16,37,45,.82);color:#fff;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+      .gallery-count:empty{display:none}
+      .modal-thumbs{display:flex;flex:none;gap:8px;padding:2px;overflow-x:auto;scrollbar-width:thin}
+      .thumb{flex:none;width:72px;height:54px;padding:0;overflow:hidden;border:2px solid transparent;border-radius:8px;background:#fff;opacity:.7;cursor:pointer;transition:opacity .16s ease,border-color .16s ease}
+      .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+      .thumb:hover{opacity:1}
+      .thumb[aria-current="true"]{border-color:var(--accent);opacity:1}
+
+      @media(max-width:860px){
+        .modal-backdrop{padding:0}
+        .modal{width:100%;height:100dvh;max-height:none;border-radius:0}
+        .modal-body{display:flex;flex-direction:column;height:100%;overflow-y:auto;overscroll-behavior:contain}
+        .modal-gallery-panel{order:-1;flex:none;padding:60px 12px 12px}
+        .modal-gallery{flex:none;height:auto;aspect-ratio:4/3;max-height:52dvh}
+        .modal-copy{position:static;flex:none;overflow:visible}
+        .modal-copy::after{display:none}
+        .modal-top{padding:20px 20px 4px}
+        .modal-scroll{flex:none;overflow:visible;padding:4px 20px 24px}
+        .modal-links{position:sticky;bottom:0;z-index:3;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+        .modal-links a{flex:1 1 auto;justify-content:center}
+        .modal-close{position:absolute;top:10px;right:10px;z-index:5;background:#fff;box-shadow:0 2px 10px rgba(16,37,45,.2)}
+        .modal-project-heading h2{font-size:clamp(1.4rem,6vw,1.8rem)}
+        .gallery-control{width:38px;height:38px}
+      }
+      @media(max-width:600px){.filters{margin-right:-16px;padding-right:16px}.search{flex-basis:100%}.project-info{padding:16px}}
+      @media(prefers-reduced-motion:reduce){.sk{animation:none}.project-card:hover{transform:none}.project-card:hover .project-image img,.project-card:hover .project-open .arrow{transform:none}}
     </style>
   </head>
   <body>
@@ -116,8 +226,25 @@
 
       <section class="section" id="work">
         <div class="wrap">
-          <div class="section-head"><h2 class="section-title display">Selected work</h2><div class="filters" id="filters" aria-label="Filter projects"></div></div>
-          <div class="grid" id="projects" aria-live="polite"><div class="loading" role="status">Loading projects…</div></div>
+          <div class="section-head">
+            <h2 class="section-title display">Selected work</h2>
+            <div class="work-toolbar" id="workToolbar">
+              <div class="search" id="searchWrap" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="projectSearch" type="search" placeholder="Search projects or tech…" aria-label="Search projects" autocomplete="off" spellcheck="false">
+                <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
+              </div>
+              <div class="filters" id="filters" role="group" aria-label="Filter projects by category"></div>
+            </div>
+          </div>
+          <p class="results-meta" id="resultsMeta" aria-live="polite"></p>
+          <div class="grid" id="projects" aria-busy="true">
+            <span class="sr-only" role="status">Loading projects…</span>
+            <div class="project-card skeleton" aria-hidden="true"><div class="sk sk-img"></div><div class="project-info"><div class="sk sk-line w30"></div><div class="sk sk-line w70"></div><div class="sk sk-line"></div><div class="sk sk-line w50"></div></div></div>
+            <div class="project-card skeleton" aria-hidden="true"><div class="sk sk-img"></div><div class="project-info"><div class="sk sk-line w30"></div><div class="sk sk-line w70"></div><div class="sk sk-line"></div><div class="sk sk-line w50"></div></div></div>
+            <div class="project-card skeleton" aria-hidden="true"><div class="sk sk-img"></div><div class="project-info"><div class="sk sk-line w30"></div><div class="sk sk-line w70"></div><div class="sk sk-line"></div><div class="sk sk-line w50"></div></div></div>
+          </div>
+          <div class="load-more" id="loadMoreWrap" hidden><button class="load-more-btn" id="loadMore" type="button">Show more projects</button></div>
         </div>
       </section>
 
@@ -156,15 +283,25 @@
         <button type="button" class="icon-button modal-close" id="closeModal" aria-label="Close project details">×</button>
         <div class="modal-body">
           <div class="modal-copy">
-            <div class="modal-project-heading"><h2 id="modalTitle"></h2><span id="modalCategory" class="tag"></span></div>
-            <p id="modalDescription"></p>
-            <p id="modalContribution"></p>
-            <div class="stack" id="modalStack"></div>
+            <div class="modal-top">
+              <div class="modal-project-heading"><span id="modalCategory" class="tag"></span><h2 id="modalTitle"></h2></div>
+            </div>
+            <div class="modal-scroll" id="modalScroll" tabindex="-1">
+              <p id="modalDescription"></p>
+              <div id="modalContributionWrap"><h3 class="modal-label">Contribution</h3><p id="modalContribution"></p></div>
+              <div id="modalStackWrap"><h3 class="modal-label">Tech stack</h3><div class="stack" id="modalStack"></div></div>
+            </div>
             <div class="modal-links" id="modalLinks"></div>
           </div>
           <div class="modal-gallery-panel">
-            <div class="modal-gallery"><button class="gallery-control" id="previousImage" type="button" aria-label="Previous image">‹</button><img id="modalImage" alt=""><button class="gallery-control" id="nextImage" type="button" aria-label="Next image">›</button></div>
-            <div class="gallery-count" id="galleryCount"></div>
+            <div class="modal-gallery" id="modalGallery">
+              <img id="modalImage" alt="">
+              <div class="gallery-empty" id="galleryEmpty" hidden>No preview available</div>
+              <button class="gallery-control" id="previousImage" type="button" aria-label="Previous image">‹</button>
+              <button class="gallery-control" id="nextImage" type="button" aria-label="Next image">›</button>
+              <div class="gallery-count" id="galleryCount" aria-live="polite"></div>
+            </div>
+            <div class="modal-thumbs" id="modalThumbs" hidden></div>
           </div>
         </div>
       </section>
@@ -178,6 +315,11 @@
       var activeProject = null;
       var activeImageIndex = 0;
       var lastFocusedElement = null;
+      var PAGE_SIZE = 6;
+      var searchQuery = '';
+      var visibleCount = PAGE_SIZE;
+      var searchTimer = null;
+      var touchStartX = null;
       var previousBodyOverflow = '';
       var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       initializeInteractiveDots();
@@ -418,6 +560,30 @@
         if (!document.getElementById('modalBackdrop').hidden && event.key === 'ArrowLeft') moveImage(-1);
       });
 
+      (function initializeWorkControls() {
+        var input = document.getElementById('projectSearch');
+        var clear = document.getElementById('clearSearch');
+        input.addEventListener('input', function () {
+          clear.hidden = !input.value;
+          window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(function () {
+            searchQuery = input.value; visibleCount = PAGE_SIZE; renderProjects();
+          }, 150);
+        });
+        input.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && input.value) { event.preventDefault(); input.value = ''; input.dispatchEvent(new Event('input')); }
+        });
+        clear.addEventListener('click', function () { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
+        document.getElementById('loadMore').addEventListener('click', showMoreProjects);
+        var gallery = document.getElementById('modalGallery');
+        gallery.addEventListener('touchstart', function (event) { touchStartX = event.touches[0].clientX; }, { passive: true });
+        gallery.addEventListener('touchend', function (event) {
+          if (touchStartX === null) return;
+          var dx = event.changedTouches[0].clientX - touchStartX; touchStartX = null;
+          if (Math.abs(dx) > 45) moveImage(dx < 0 ? 1 : -1);
+        }, { passive: true });
+      })();
+
       const PORTFOLIO_API_URL = 'https://script.google.com/macros/s/AKfycbx-em79UW1cyfemm19vUasrSUetz9w0T6eCAZz4zrlRVP8jYICKEaulArQWgc2rWrEgUA/exec';
       loadPortfolioData();
 
@@ -455,9 +621,16 @@
       }
 
       function renderPortfolio(data) {
-        portfolioData = data || { projects: [], categories: [] };
-        document.title = (data.title || 'Engineering Collective') + ' — Engineering Portfolio';
-        document.getElementById('footerName').textContent = data.title || 'Engineering Collective';
+        portfolioData = data || {};
+        if (!Array.isArray(portfolioData.projects)) portfolioData.projects = [];
+        if (!Array.isArray(portfolioData.categories) || !portfolioData.categories.length) {
+          var seen = {};
+          portfolioData.categories = portfolioData.projects.map(function (p) { return p.category; })
+            .filter(function (c) { if (!c || seen[c]) return false; seen[c] = true; return true; });
+        }
+        document.title = (portfolioData.title || 'Engineering Collective') + ' — Engineering Portfolio';
+        document.getElementById('footerName').textContent = portfolioData.title || 'Engineering Collective';
+        document.getElementById('searchWrap').hidden = portfolioData.projects.length <= PAGE_SIZE;
         renderFilters();
         renderProjects();
       }
@@ -506,63 +679,133 @@
       function renderFilters() {
         var holder = document.getElementById('filters');
         holder.replaceChildren();
-        ['All'].concat(portfolioData.categories || []).forEach(function (category) {
+        var projects = portfolioData.projects || [];
+        var categories = (portfolioData.categories || []).filter(function (c) {
+          return projects.some(function (p) { return p.category === c; });
+        });
+        holder.hidden = categories.length < 2;
+        ['All'].concat(categories).forEach(function (category) {
+          var count = category === 'All' ? projects.length : projects.filter(function (p) { return p.category === category; }).length;
           var button = document.createElement('button');
-          button.type = 'button'; button.className = 'filter'; button.textContent = category;
-          button.setAttribute('aria-pressed', String(activeCategory === category));
-          button.addEventListener('click', function () { activeCategory = category; renderFilters(); renderProjects(); });
+          button.type = 'button'; button.className = 'filter'; button.setAttribute('data-category', category);
+          var label = document.createElement('span'); label.textContent = category;
+          var badge = document.createElement('span'); badge.className = 'filter-count'; badge.textContent = String(count);
+          button.append(label, badge);
+          button.addEventListener('click', function () {
+            activeCategory = category; visibleCount = PAGE_SIZE;
+            updateFilterState(); renderProjects();
+            button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+          });
           holder.appendChild(button);
         });
+        updateFilterState();
+      }
+
+      function updateFilterState() {
+        document.querySelectorAll('#filters .filter').forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button.getAttribute('data-category') === activeCategory));
+        });
+      }
+
+      function getFilteredProjects() {
+        var query = searchQuery.trim().toLowerCase();
+        return (portfolioData.projects || []).filter(function (project) {
+          if (activeCategory !== 'All' && project.category !== activeCategory) return false;
+          if (!query) return true;
+          return [project.title, project.category, project.description, project.stack, project.contribution]
+            .join(' ').toLowerCase().indexOf(query) !== -1;
+        });
+      }
+
+      function resetFilters() {
+        var input = document.getElementById('projectSearch');
+        activeCategory = 'All'; searchQuery = ''; visibleCount = PAGE_SIZE;
+        input.value = ''; document.getElementById('clearSearch').hidden = true;
+        updateFilterState(); renderProjects();
       }
 
       function renderProjects() {
         var grid = document.getElementById('projects');
-        grid.replaceChildren();
-        var projects = (portfolioData.projects || []).filter(function (project) {
-          return activeCategory === 'All' || project.category === activeCategory;
-        });
-        if (!projects.length) {
-          var empty = document.createElement('p'); empty.className = 'empty';
-          empty.textContent = (portfolioData.projects || []).length ? 'No projects in this category.' : 'No projects have been added yet.';
-          grid.appendChild(empty); return;
+        grid.replaceChildren(); grid.removeAttribute('aria-busy');
+        var all = getFilteredProjects();
+        if (!all.length) {
+          var empty = document.createElement('div'); empty.className = 'empty';
+          var message = document.createElement('p');
+          message.textContent = (portfolioData.projects || []).length ? 'No projects match your search or filter.' : 'No projects have been added yet.';
+          empty.appendChild(message);
+          if ((portfolioData.projects || []).length) {
+            var reset = document.createElement('button'); reset.type = 'button'; reset.className = 'load-more-btn'; reset.textContent = 'Clear filters';
+            reset.addEventListener('click', resetFilters); empty.appendChild(reset);
+          }
+          grid.appendChild(empty);
+          document.getElementById('resultsMeta').textContent = '';
+          document.getElementById('loadMoreWrap').hidden = true;
+          return;
         }
-        projects.forEach(function (project) {
-          var card = document.createElement('article'); card.className = 'project-card';
-          var imageFrame = document.createElement('div'); imageFrame.className = 'project-image';
-          var images = getProjectImages(project);
-          var imageUrl = images[0] || '';
-          var imageCount = null;
-          if (imageUrl) {
-            var image = document.createElement('img'); image.alt = (project.title || 'Project') + ' preview'; image.loading = 'lazy';
-            image.addEventListener('load', function () { image.classList.toggle('is-portrait', image.naturalHeight > image.naturalWidth); }, { once: true });
-            image.addEventListener('error', function () {
-              image.remove(); if (imageCount) imageCount.remove();
-              addImagePlaceholder(imageFrame, 'Preview unavailable');
-            }, { once: true });
-            imageFrame.appendChild(image);
-            image.src = imageUrl;
-            if (images.length > 1) {
-              imageCount = document.createElement('span'); imageCount.className = 'image-count';
-              imageCount.textContent = images.length + ' images'; imageFrame.appendChild(imageCount);
-            }
-          } else addImagePlaceholder(imageFrame, 'No preview image');
-          var info = document.createElement('div'); info.className = 'project-info';
-          var top = document.createElement('div'); top.className = 'project-top';
-          var title = document.createElement('h3'); title.textContent = project.title || 'Untitled project';
-          var category = document.createElement('span'); category.className = 'tag'; category.textContent = project.category || 'Other';
-          top.append(title, category); info.appendChild(top);
-          var summary = document.createElement('p'); summary.className = 'project-summary'; summary.textContent = project.description || 'Project details are not available yet.';
-          info.appendChild(summary);
-          var stack = createStack(project.stack, 3); stack.classList.add('project-stack'); info.appendChild(stack);
-          var meta = document.createElement('div'); meta.className = 'project-card-meta';
-          var details = document.createElement('button'); details.type = 'button'; details.className = 'project-open'; details.textContent = 'View details';
-          details.setAttribute('aria-label', 'View details for ' + (project.title || 'project'));
-          meta.append(details); info.appendChild(meta);
-          card.append(info, imageFrame);
-          var projectForView = Object.assign({}, project, { images: images });
-          details.addEventListener('click', function () { openProjectModal(projectForView, details); });
-          grid.appendChild(card);
-        });
+        var shown = Math.min(visibleCount, all.length);
+        all.slice(0, shown).forEach(function (project) { grid.appendChild(createProjectCard(project)); });
+        updateResultsMeta(shown, all.length);
+      }
+
+      function showMoreProjects() {
+        var all = getFilteredProjects();
+        var previous = Math.min(visibleCount, all.length);
+        visibleCount += PAGE_SIZE;
+        var shown = Math.min(visibleCount, all.length);
+        var grid = document.getElementById('projects');
+        all.slice(previous, shown).forEach(function (project) { grid.appendChild(createProjectCard(project)); });
+        updateResultsMeta(shown, all.length);
+        var firstNew = grid.children[previous];
+        var target = firstNew && firstNew.querySelector('.project-open');
+        if (target) target.focus();
+      }
+
+      function updateResultsMeta(shown, total) {
+        var noun = total === 1 ? 'project' : 'projects';
+        var meta = document.getElementById('resultsMeta');
+        meta.textContent = shown < total ? 'Showing ' + shown + ' of ' + total + ' ' + noun : (total + ' ' + noun);
+        var wrap = document.getElementById('loadMoreWrap');
+        wrap.hidden = shown >= total;
+        if (!wrap.hidden) document.getElementById('loadMore').textContent = 'Show more projects (' + (total - shown) + ' remaining)';
+      }
+
+      function createProjectCard(project) {
+        var card = document.createElement('article'); card.className = 'project-card';
+        var imageFrame = document.createElement('div'); imageFrame.className = 'project-image';
+        var images = getProjectImages(project);
+        var imageUrl = images[0] || '';
+        var imageCount = null;
+        if (imageUrl) {
+          imageFrame.style.setProperty('--img', 'url("' + imageUrl + '")');
+          var image = document.createElement('img'); image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+          image.addEventListener('error', function () {
+            image.remove(); if (imageCount) imageCount.remove();
+            imageFrame.style.removeProperty('--img');
+            addImagePlaceholder(imageFrame, 'Preview unavailable');
+          }, { once: true });
+          imageFrame.appendChild(image);
+          image.src = imageUrl;
+          if (images.length > 1) {
+            imageCount = document.createElement('span'); imageCount.className = 'image-count';
+            imageCount.textContent = images.length + ' images'; imageFrame.appendChild(imageCount);
+          }
+        } else addImagePlaceholder(imageFrame, 'No preview image');
+        var info = document.createElement('div'); info.className = 'project-info';
+        var category = document.createElement('span'); category.className = 'tag'; category.textContent = project.category || 'Other';
+        var title = document.createElement('h3'); title.textContent = project.title || 'Untitled project'; title.title = project.title || '';
+        var summary = document.createElement('p'); summary.className = 'project-summary'; summary.textContent = project.description || 'Project details are not available yet.';
+        info.append(category, title, summary);
+        var stack = createStack(project.stack, 3); stack.classList.add('project-stack'); info.appendChild(stack);
+        var meta = document.createElement('div'); meta.className = 'project-card-meta';
+        var details = document.createElement('button'); details.type = 'button'; details.className = 'project-open';
+        details.append('View details ');
+        var arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '→'; details.appendChild(arrow);
+        details.setAttribute('aria-label', 'View details for ' + (project.title || 'project'));
+        meta.appendChild(details); info.appendChild(meta);
+        card.append(imageFrame, info);
+        var projectForView = Object.assign({}, project, { images: images });
+        details.addEventListener('click', function () { openProjectModal(projectForView, details); });
+        return card;
       }
 
       function addImagePlaceholder(frame, title) {
@@ -587,19 +830,25 @@
       function openProjectModal(project, trigger) {
         activeProject = project; activeImageIndex = 0; lastFocusedElement = trigger;
         document.getElementById('modalTitle').textContent = project.title || '';
-        document.getElementById('modalCategory').textContent = project.category || '';
+        var category = document.getElementById('modalCategory');
+        category.textContent = project.category || ''; category.hidden = !project.category;
         document.getElementById('modalDescription').textContent = project.description || '';
-        var contribution = document.getElementById('modalContribution');
-        contribution.textContent = project.contribution ? 'Contribution: ' + project.contribution : '';
-        contribution.hidden = !project.contribution;
+        document.getElementById('modalContribution').textContent = project.contribution || '';
+        document.getElementById('modalContributionWrap').hidden = !project.contribution;
         var stack = createStack(project.stack); stack.id = 'modalStack';
         document.getElementById('modalStack').replaceWith(stack);
+        document.getElementById('modalStackWrap').hidden = !stack.children.length;
         renderProjectLinks(project);
+        renderThumbs();
         updateModalImage();
         var backdrop = document.getElementById('modalBackdrop');
         previousBodyOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         backdrop.hidden = false;
+        document.getElementById('modalScroll').scrollTop = 0;
+        backdrop.querySelector('.modal-body').scrollTop = 0;
+        var links = document.getElementById('modalLinks');
+        backdrop.querySelector('.modal-copy').style.setProperty('--links-h', links.offsetHeight + 'px');
         document.getElementById('closeModal').focus();
       }
 
@@ -615,27 +864,43 @@
         container.appendChild(link);
       }
 
+      function renderThumbs() {
+        var holder = document.getElementById('modalThumbs'); holder.replaceChildren();
+        var images = getProjectImages(activeProject);
+        holder.hidden = images.length < 2;
+        if (images.length < 2) return;
+        images.forEach(function (url, index) {
+          var button = document.createElement('button'); button.type = 'button'; button.className = 'thumb';
+          button.setAttribute('aria-label', 'Show image ' + (index + 1) + ' of ' + images.length);
+          var thumb = document.createElement('img'); thumb.alt = ''; thumb.loading = 'lazy'; thumb.src = url;
+          button.appendChild(thumb);
+          button.addEventListener('click', function () { activeImageIndex = index; updateModalImage(); });
+          holder.appendChild(button);
+        });
+      }
+
       function updateModalImage() {
         var images = getProjectImages(activeProject);
         var image = document.getElementById('modalImage');
-        var url = images.length ? images[activeImageIndex] : '';
-        image.hidden = !url;
-        image.classList.remove('is-portrait');
-        image.onload = function () {
-          image.classList.toggle('is-portrait', image.naturalHeight > image.naturalWidth);
-        };
-        image.onerror = function () {
-          image.hidden = true;
-          document.getElementById('galleryCount').textContent = images.length > 1 ? 'Image unavailable · ' + (activeImageIndex + 1) + ' / ' + images.length : 'Image unavailable';
-        };
-        image.src = url || '';
-        image.alt = (activeProject ? activeProject.title : 'Project') + ' image ' + (activeImageIndex + 1);
+        var empty = document.getElementById('galleryEmpty');
         var count = document.getElementById('galleryCount');
+        var url = images.length ? images[activeImageIndex] : '';
+        image.classList.remove('is-portrait');
+        image.hidden = !url; empty.hidden = !!url;
+        empty.textContent = 'No preview available';
+        image.onerror = function () { image.hidden = true; empty.hidden = false; empty.textContent = 'Image unavailable'; };
+        image.onload = function () { image.hidden = false; empty.hidden = true; };
+        if (url) image.src = url; else image.removeAttribute('src');
+        image.alt = (activeProject ? activeProject.title : 'Project') + ' — image ' + (activeImageIndex + 1) + ' of ' + Math.max(images.length, 1);
         count.textContent = images.length > 1 ? (activeImageIndex + 1) + ' / ' + images.length : '';
         document.getElementById('previousImage').hidden = images.length < 2;
         document.getElementById('nextImage').hidden = images.length < 2;
-        var frame = document.querySelector('.modal-gallery');
-        if (!url) { frame.querySelector('img').alt = 'No project image available'; }
+        document.querySelectorAll('#modalThumbs .thumb').forEach(function (thumb, index) {
+          var active = index === activeImageIndex;
+          if (active) { thumb.setAttribute('aria-current', 'true'); thumb.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
+          else thumb.removeAttribute('aria-current');
+        });
+        if (images.length > 1) { new Image().src = images[(activeImageIndex + 1) % images.length]; }
       }
 
       function moveImage(direction) {
