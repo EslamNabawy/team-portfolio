@@ -8,10 +8,10 @@ const PORTFOLIO = {
   restrictRespondersByScript: true,
   categories: ['Mobile', 'Web', 'ERP / SaaS', 'AI / Automation', 'Cloud / DevOps', 'Other'],
   team: [
-    { email: 'mostafa.osman.fathi@gmail.com', displayName: 'Mostafa Fathy' },
-    { email: 'mtotarekomran12@gmail.com', displayName: 'Mohamed Omran' },
-    { email: 'abdelrahmanayman676@gmail.com', displayName: 'Abdelrahman Abdelrahman' },
-    { email: 'eslamtarek.dev@gmail.com', displayName: 'Eslam Sherif' }
+    { email: 'replace-with-team-member-1@example.com', displayName: 'Team member 1' },
+    { email: 'replace-with-team-member-2@example.com', displayName: 'Team member 2' },
+    { email: 'replace-with-team-member-3@example.com', displayName: 'Team member 3' },
+    { email: 'replace-with-team-member-4@example.com', displayName: 'Team member 4' }
   ]
 };
 
