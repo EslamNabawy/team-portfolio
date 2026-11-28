@@ -6,9 +6,7 @@ const directory = dirname(fileURLToPath(import.meta.url));
 const root = resolve(directory, '..');
 const apiUrl = process.env.PORTFOLIO_API_URL || 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE';
 
-const appsScriptLoader = `const PORTFOLIO_API_URL = '${apiUrl}';
-
-      function loadPortfolioData() {
+const appsScriptLoader = `function loadPortfolioData() {
         if (PORTFOLIO_API_URL === 'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE') {
           showPageError('Portfolio API endpoint has not been configured.');
           return;
@@ -65,6 +63,11 @@ const githubPage = sourcePage.replace(
 );
 
 if (githubPage === sourcePage) throw new Error('Could not replace the Apps Script data loader.');
+
+githubPage = githubPage.replace(
+  /      loadPortfolioData\(\);/,
+  `      const PORTFOLIO_API_URL = '${apiUrl}';\n      loadPortfolioData();`
+);
 
 const sourceApi = readFileSync(resolve(root, 'Code.gs'), 'utf8');
 const githubApi = sourceApi.replace(/function doGet\(\) \{[\s\S]*?\n\}/, apiDoGet);
