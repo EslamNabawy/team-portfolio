@@ -57,7 +57,7 @@ const apiDoGet = `function doGet(event) {
 }`;
 
 const sourcePage = readFileSync(resolve(root, 'Index.html'), 'utf8');
-const githubPage = sourcePage.replace(
+let githubPage = sourcePage.replace(
   /function loadPortfolioData\(\) \{[\s\S]*?\n      \}\n\n      function renderPortfolio/,
   appsScriptLoader + '\n\n      function renderPortfolio'
 );
